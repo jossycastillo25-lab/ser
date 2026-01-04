@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>In Memoriam - Homenaje Eterno</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Quicksand:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: linear-gradient(45deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            --gold-solid: #d4af37;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            color: #fff;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+
+        .main-app {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            animation: fadeIn 3s ease-in-out;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* TÍTULO CON MEJORA DE BRILLO */
+        .title-container h1 {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: clamp(1.5rem, 6vw, 3.5rem);
+            font-weight: 700;
+            background: var(--gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-align: center;
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+            letter-spacing: 2px;
+            animation: glowText 4s infinite alternate;
+        }
+
+        /* CONTENEDOR DE VIDEO CON EFECTO CINEMÁTICO */
+        .viewport-video {
+            position: relative;
+            width: 850px;
+            max-width: 95vw;
+            aspect-ratio: 16 / 9;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 0 50px rgba(0,0,0,1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        /* Viñeta para resaltar el texto */
+        .viewport-video::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.7) 100%);
+            pointer-events: none;
+        }
+
+        video { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5); }
+
+        .text-overlay {
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            max-width: 85%;
+            height: 100%;
+            background: transparent;
+            border-left: 1px solid rgba(212, 175, 55, 0.15);
+            border-right: 1px solid rgba(212, 175, 55, 0.15);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px 15px;
+            text-align: center;
+            z-index: 20;
+            box-sizing: border-box;
+        }
+
+        .typing-text {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 400;
+            font-size: clamp(0.85rem, 3.5vw, 1.1rem);
+            line-height: 1.8;
+            letter-spacing: 1px;
+            color: #ffffff;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 1);
+            margin-top: 5px;
+        }
+
+        .orchids-bottom {
+            position: fixed;
+            bottom: -30px;
+            width: clamp(250px, 50vw, 450px);
+            z-index: 30;
+            pointer-events: none;
+            filter: drop-shadow(0 0 20px rgba(0,0,0,1));
+            animation: floatOrchid 6s infinite ease-in-out;
+        }
+
+        .control-dock {
+            position: fixed; 
+            bottom: 20px; 
+            width: 100%;
+            display: flex; 
+            justify-content: center;
+            gap: 10px; 
+            z-index: 100;
+        }
+
+        .btn-action {
+            background: rgba(0,0,0,0.8);
+            border: 1px solid var(--gold-solid);
+            color: var(--gold-solid);
+            padding: 10px 15px;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: 0.3s;
+        }
+
+        .btn-action:hover {
+            background: var(--gold-solid);
+            color: #000;
+        }
+
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.98); z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+
+        .modal-card {
+            background: #0a0a0a; border: 1px solid var(--gold-solid);
+            padding: 25px; width: 90%; max-width: 350px; text-align: center;
+        }
+
+        input, textarea {
+            width: 100%; background: #111; border: 1px solid #333;
+            color: #fff; padding: 12px; margin-bottom: 15px;
+            box-sizing: border-box; font-family: 'Quicksand', sans-serif;
+        }
+
+        /* ANIMACIONES EXTRAS */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes glowText { from { filter: drop-shadow(0 0 5px rgba(212,175,55,0.2)); } to { filter: drop-shadow(0 0 15px rgba(212,175,55,0.6)); } }
+        @keyframes floatOrchid { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        @media (max-width: 600px) {
+            .viewport-video { aspect-ratio: 9 / 11; }
+            .text-overlay { width: 90%; padding-top: 15px; }
+            .control-dock { bottom: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="stars"></canvas>
+
+    <div class="main-app">
+        <div class="title-container">
+            <h1 id="nameUI">Para Mi Mejor Amiga</h1>
+        </div>
+
+        <div class="viewport-video">
+            <video id="vid" autoplay muted loop playsinline>
+                <source src="candela.mp4" type="video/mp4">
+            </video>
+            <div class="text-overlay">
+                <p class="typing-text" id="msgUI"></p>
+            </div>
+        </div>
+    </div>
+
+    <img src="orquideas.png" class="orchids-bottom" alt="decoración">
+
+    <div class="control-dock">
+        <button class="btn-action" onclick="handleAudio()" id="audioBtn">Música</button>
+        <button class="btn-action" onclick="toggleModal(true)">Editar</button>
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-card">
+            <h2 style="font-family: 'Cinzel Decorative'; color: var(--gold-solid); font-size: 1.5rem;">Personalizar</h2>
+            <input type="text" id="inputName" placeholder="Nombre...">
+            <textarea id="inputMsg" rows="4" placeholder="Dedicatoria..."></textarea>
+            <button class="btn-action" style="width: 100%" onclick="saveData()">Guardar</button>
+            <p onclick="toggleModal(false)" style="margin-top: 15px; cursor: pointer; font-size: 10px; color: #777">CERRAR</p>
+        </div>
+    </div>
+
+    <audio id="musica" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const audio = document.getElementById('musica');
+        const audioBtn = document.getElementById('audioBtn');
+        let typeInterval;
+        let particles = [];
+        let bigStar;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const n = localStorage.getItem('mem_name');
+            const m = localStorage.getItem('mem_msg');
+            if(n) document.getElementById('nameUI').innerText = n;
+            runTypewriter(m || "Tu luz sigue guiando mis pasos, hoy brillas con más fuerza en el firmamento. Siempre en mi memoria.");
+            initStars();
+        });
+
+        function runTypewriter(text) {
+            const el = document.getElementById('msgUI');
+            el.innerHTML = "";
+            let i = 0;
+            clearInterval(typeInterval);
+            typeInterval = setInterval(() => {
+                if(i < text.length) {
+                    el.innerHTML += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typeInterval);
+                }
+            }, 50);
+        }
+
+        function handleAudio() {
+            if(audio.paused) { 
+                audio.play().catch(() => alert("Toca la pantalla para activar audio"));
+                audioBtn.innerText = "Pausar"; 
+            } else { 
+                audio.pause(); 
+                audioBtn.innerText = "Música"; 
+            }
+        }
+
+        function toggleModal(show) {
+            document.getElementById('modal').style.display = show ? 'flex' : 'none';
+        }
+
+        function saveData() {
+            const n = document.getElementById('inputName').value;
+            const m = document.getElementById('inputMsg').value;
+            if(n) { localStorage.setItem('mem_name', n); document.getElementById('nameUI').innerText = n; }
+            if(m) { localStorage.setItem('mem_msg', m); runTypewriter(m); }
+            toggleModal(false);
+        }
+
+        function initStars() {
+            const canvas = document.getElementById('stars');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            // Lucero movido al lado IZQUIERDO ARRIBA
+            bigStar = {
+                x: canvas.width * 0.15, // 15% del ancho (lado izquierdo)
+                y: canvas.height * 0.15, // 15% del alto (arriba)
+                size: 2.5,
+                glow: 0
+            };
+
+            // Partículas y estrellas
+            particles = Array.from({length: 150}, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 1.5,
+                opacity: Math.random(),
+                speed: Math.random() * 0.01 + 0.005,
+                drift: Math.random() * 0.2 
+            }));
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Dibujar Lucero Brillante
+                const glowSize = 25 + Math.sin(Date.now() * 0.002) * 15;
+                const gradient = ctx.createRadialGradient(bigStar.x, bigStar.y, 0, bigStar.x, bigStar.y, glowSize);
+                gradient.addColorStop(0, 'rgba(255, 255, 240, 1)');
+                gradient.addColorStop(0.2, 'rgba(255, 245, 180, 0.5)');
+                gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(bigStar.x, bigStar.y, glowSize, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Destello en cruz del lucero
+                ctx.strokeStyle = 'rgba(255, 255, 220, 0.4)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(bigStar.x - (glowSize * 0.7), bigStar.y); ctx.lineTo(bigStar.x + (glowSize * 0.7), bigStar.y);
+                ctx.moveTo(bigStar.x, bigStar.y - (glowSize * 0.7)); ctx.lineTo(bigStar.x, bigStar.y + (glowSize * 0.7));
+                ctx.stroke();
+
+                // Dibujar estrellas y partículas
+                particles.forEach(s => {
+                    ctx.fillStyle = `rgba(255,255,255,${s.opacity})`;
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill();
+                    
+                    s.opacity += s.speed;
+                    if(s.opacity > 1 || s.opacity < 0) s.speed = -s.speed;
+                    
+                    s.y -= s.drift;
+                    if(s.y < 0) s.y = canvas.height;
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('stars');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            if(bigStar) {
+                // Mantenerlo a la izquierda al redimensionar
+                bigStar.x = canvas.width * 0.15;
+                bigStar.y = canvas.height * 0.15;
+            }
+        });
+    </script>
+</body>
+</html>
